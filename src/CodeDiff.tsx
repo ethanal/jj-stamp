@@ -157,11 +157,13 @@ const separatorCSS = `
 }
 /* Hunk headings use 100cqi: size them to their own pane, not the viewport.
    A stable vertical scrollbar gutter otherwise leaves an unpainted strip at
-   the pane's right edge even though only horizontal scrolling is enabled. */
+   the pane's right edge even though only horizontal scrolling is enabled.
+   Keep Pierre's horizontal overflow set to scroll: virtualizing a long line
+   in or out must not change the pane height by a scrollbar at scroll end. */
 [data-overflow="scroll"] [data-code] {
   container-type: inline-size;
   scrollbar-gutter: auto;
-  overflow-x: auto;
+
 }
 [data-line], [data-column-number] { cursor: default; touch-action: none; }
 [data-line] { user-select: text; -webkit-user-select: text; }
