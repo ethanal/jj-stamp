@@ -241,6 +241,7 @@ export function TerminalPanel({
             term,
             viewport.current!,
             spacer.current!,
+            () => visible.current,
           ),
         );
         container.current.setAttribute("aria-label", "Shell input");

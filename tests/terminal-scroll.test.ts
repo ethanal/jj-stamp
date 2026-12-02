@@ -44,6 +44,7 @@ function fixture() {
   const element = new ElementTarget();
   const metrics = { width: 8, height: 10 };
   const state = {
+    visible: true,
     length: 10,
     offset: 0,
     alternate: false,
@@ -122,6 +123,7 @@ function fixture() {
         terminal as unknown as Terminal,
         viewport as unknown as HTMLElement,
         spacer as unknown as HTMLElement,
+        () => state.visible,
       ),
     render: () =>
       terminal.renderer.render("buffer", true, 999, "scrollback", 1),
@@ -130,6 +132,25 @@ function fixture() {
     },
   };
 }
+
+test("hidden frames skip painting while writes continue; reopening repaints once", () => {
+  const f = fixture();
+  f.install();
+  const frame = () => f.terminal.renderer.render("buffer", false);
+  f.state.visible = false;
+  frame();
+  f.terminal.write("background output");
+  frame();
+  assert.deepEqual(f.writes, ["background output"]);
+  assert.equal(f.renderCalls.length, 0);
+  f.state.visible = true;
+  frame();
+  frame();
+  assert.deepEqual(
+    f.renderCalls.map((args) => args[1]),
+    [true, false],
+  );
+});
 
 function fitFixture() {
   const calls: number[][] = [];

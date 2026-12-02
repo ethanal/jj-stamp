@@ -24,6 +24,7 @@ export function installTerminalScroll(
   term: Terminal,
   viewport: HTMLElement,
   spacer: HTMLElement,
+  isVisible: () => boolean,
 ) {
   const renderer = term.renderer!;
   const render = renderer.render.bind(renderer);
@@ -40,6 +41,7 @@ export function installTerminalScroll(
   term.element!.removeEventListener("mousedown", mouseDown, true);
 
   let writing = false;
+  let skippedPaint = false;
   let syncing = false;
   let lastLength = -1;
   let lastHeight = -1;
@@ -97,11 +99,22 @@ export function installTerminalScroll(
   // or trusting onRender (not emitted by 0.4). Reconcile native scroll first:
   // a compositor scroll may have happened before its DOM event is delivered.
   renderer.render = (buffer, forceAll, _offset, scrollback) => {
+    if (!isVisible()) {
+      skippedPaint = true;
+      return;
+    }
     readScroll();
     sync();
     // Opacity zero bypasses the canvas scrollbar entirely, including the
     // background strip it otherwise paints over the last terminal columns.
-    render(buffer, forceAll, term.getViewportY(), scrollback, 0);
+    render(
+      buffer,
+      skippedPaint || forceAll,
+      term.getViewportY(),
+      scrollback,
+      0,
+    );
+    skippedPaint = false;
   };
   term.write = (data, callback) => {
     readScroll();
