@@ -42,6 +42,8 @@ const fontBase = Array.from(
 const fontChanged = [...fontBase];
 for (let line = 10; line <= 1190; line += 20)
   fontChanged[line - 1] = `updated runtime line ${line}`;
+// Rendered just before the bottom, but outside the final virtual row window.
+fontChanged[809] += ` ${"x".repeat(240)}`;
 const fontFile: DiffFile = (() => {
   const hunks = Array.from({ length: 60 }, (_, index) => index * 20 + 10).map(
     (line) => ({

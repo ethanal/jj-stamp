@@ -66,6 +66,7 @@ interface BrowserFixtureOptions {
   entry?: string;
   viewport?: BrowserContextOptions["viewport"];
   captureConsoleErrors?: boolean;
+  classicScrollbars?: boolean;
 }
 
 /** Isolated loopback server and browser, disposed even when setup or assertions fail. */
@@ -76,6 +77,7 @@ export async function createBrowserFixture({
   entry,
   viewport = { width: 1440, height: 900 },
   captureConsoleErrors = false,
+  classicScrollbars = false,
 }: BrowserFixtureOptions = {}) {
   await using setup = new AsyncDisposableStack();
   // Repository API routers may have their own config middleware. Put the
@@ -135,6 +137,7 @@ export async function createBrowserFixture({
   const browser = await chromium.launch({
     headless: true,
     args: ["--no-sandbox"],
+    ignoreDefaultArgs: classicScrollbars ? ["--hide-scrollbars"] : undefined,
   });
   setup.defer(() => browser.close());
   const page = await browser.newPage({ viewport });
